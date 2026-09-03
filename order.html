@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Place an Order — breakingBread</title>
+<meta name="description" content="Build your sourdough order — choose your flour base, fillings and pick-up date, then send it to us on WhatsApp.">
+<meta name="theme-color" content="#FAF4E9">
+<meta name="robots" content="noindex">
+
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+<a href="#main" class="sr-only">Skip to content</a>
+
+<!-- ===================== HEADER ===================== -->
+<header class="header header--solid" id="header">
+  <div class="header__inner">
+    <a href="index.html" class="logo">
+      <svg class="logo__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 21V6"/>
+        <path d="M12 9c0-2 1.6-3.6 3.6-3.6M12 9c0-2-1.6-3.6-3.6-3.6"/>
+        <path d="M12 13.5c0-2 1.6-3.6 3.6-3.6M12 13.5c0-2-1.6-3.6-3.6-3.6"/>
+        <path d="M12 18c0-2 1.6-3.6 3.6-3.6M12 18c0-2-1.6-3.6-3.6-3.6"/>
+      </svg>
+      <span>breaking<em>Bread</em></span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a class="nav__link" href="index.html#bread">Our Bread</a>
+      <a class="nav__link" href="index.html#craft">The Craft</a>
+      <a class="nav__link" href="journal.html">Journal</a>
+      <a class="nav__link" href="index.html#how">How to Order</a>
+      <a class="nav__link" href="#" data-ig-link target="_blank" rel="noopener">Instagram</a>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav">
+      <span class="burger__bars"><span></span><span></span><span></span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="order-page">
+
+  <div class="wrap order-head">
+    <p class="eyebrow eyebrow--center">Order form</p>
+    <h1>Build your order</h1>
+    <p class="lede">
+      Pick a loaf, choose your base and fillings, then send it over on WhatsApp.
+      We'll confirm your pick-up slot and payment details.
+    </p>
+  </div>
+
+  <div class="wrap order-layout">
+
+    <!-- ============ BUILDER ============ -->
+    <div>
+      <div class="builder" id="builder"></div>
+
+      <noscript>
+        <div class="summary" style="margin-top:1rem">
+          <h2>JavaScript is switched off</h2>
+          <p>The order builder needs it. Message us on
+             <a href="https://instagram.com/HW_BREAKSBREAD" target="_blank" rel="noopener">Instagram</a>
+             instead and we'll take your order there.</p>
+        </div>
+      </noscript>
+    </div>
+
+    <!-- ============ SUMMARY ============ -->
+    <aside class="summary" id="summary" aria-live="polite">
+      <h2>Your order <span class="pill" id="cartCount">0</span></h2>
+
+      <div class="cart-empty" id="cartEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21V6"/>
+          <path d="M12 10c0-2.2 1.8-4 4-4M12 10c0-2.2-1.8-4-4-4"/>
+          <path d="M12 15c0-2.2 1.8-4 4-4M12 15c0-2.2-1.8-4-4-4"/>
+        </svg>
+        Nothing here yet — open a loaf above to start.
+      </div>
+
+      <ul class="cart" id="cart"></ul>
+
+      <dl class="summary__total">
+        <dt>Total</dt>
+        <dd id="cartTotal">$0</dd>
+      </dl>
+
+      <form class="details" id="orderForm" novalidate>
+        <div class="field" id="f-name">
+          <label for="custName">Name <span class="req">*</span></label>
+          <input type="text" id="custName" name="name" autocomplete="name" placeholder="Your name" required>
+          <span class="field__msg">Please tell us your name.</span>
+        </div>
+
+        <div class="field" id="f-phone">
+          <label for="custPhone">Contact number <span class="req">*</span></label>
+          <input type="tel" id="custPhone" name="phone" autocomplete="tel" inputmode="tel" placeholder="e.g. 9123 4567" required>
+          <span class="field__msg">Please enter a contact number we can reach you on.</span>
+        </div>
+
+        <div class="field" id="f-date">
+          <label for="pickupDate">Pick-up date <span class="req">*</span></label>
+          <input type="date" id="pickupDate" name="date" required>
+          <span class="field__msg" id="dateMsg">Please choose a pick-up date.</span>
+          <span class="field__note" id="dateNote"></span>
+        </div>
+
+        <div class="field">
+          <label for="note">Special note</label>
+          <textarea id="note" name="note" placeholder="Allergies, preferred pick-up time, anything else we should know."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn--gold btn--block btn--lg" id="sendBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2c-5.46 0-9.9 4.44-9.9 9.9 0 1.75.46 3.45 1.32 4.95L2 22l5.3-1.39a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9 0-2.65-1.03-5.13-2.9-7A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.03-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.22-8.24 8.22zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.09-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.4-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.86.84-.86 2.05 0 1.21.88 2.38 1 2.54.13.17 1.74 2.65 4.2 3.71.59.26 1.05.41 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29z"/>
+          </svg>
+          <span>Send order on WhatsApp</span>
+        </button>
+
+        <p class="field__note center" style="margin-top:.25rem">
+          This opens WhatsApp with your order already written out. Nothing is charged here.
+        </p>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<!-- ===================== STICKY MOBILE BAR ===================== -->
+<div class="bar" id="bar">
+  <div class="bar__info">
+    <span class="bar__count"><span id="barCount">0</span> loaves</span>
+    <span class="bar__total" id="barTotal">$0</span>
+  </div>
+  <button class="btn" id="barBtn"><span>Review &amp; send</span></button>
+</div>
+
+<!-- ===================== CONFIRMATION SHEET ===================== -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet__card">
+    <div class="sheet__mark">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12.5l5 5L20 6.5"/>
+      </svg>
+    </div>
+    <h2 id="sheetTitle">Order sent to WhatsApp</h2>
+    <p class="sheet__ref">Your reference · <span id="sheetRef"></span></p>
+    <p>
+      If WhatsApp didn't open, copy the order below and message it to us instead.
+      We'll reply to confirm your slot.
+    </p>
+
+    <div class="copybox" id="copyBox"></div>
+
+    <div class="sheet__actions">
+      <button class="btn btn--gold" id="copyBtn"><span>Copy order text</span></button>
+      <a class="btn btn--ghost" id="waAgain" href="#" target="_blank" rel="noopener"><span>Open WhatsApp again</span></a>
+      <button class="btn btn--ghost" id="sheetClose"><span>Close</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__logo">breaking<em>Bread</em></div>
+        <p style="max-width:30ch">Handcrafted sourdough, slow-fermented in Singapore.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html#bread">Our bread</a></li>
+          <li><a href="index.html#craft">The craft</a></li>
+          <li><a href="index.html#how">How to order</a></li>
+          <li><a href="journal.html">Journal</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Say hello</h4>
+        <ul id="footerContact"></ul>
+      </div>
+      <div>
+        <h4>Part of</h4>
+        <ul><li><a href="https://www.madiff.com.sg" target="_blank" rel="noopener">MaDiff →</a></li></ul>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>© <span id="year">2026</span> breakingBread</span>
+      <span>Baked in Singapore</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/menu-data.js"></script>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/order.js"></script>
+</body>
+</html>

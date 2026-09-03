@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+._*
+
+# Local tooling — launch.json contains an absolute path to this machine
+.claude/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# If you ever keep a local copy of the config with the real WhatsApp number,
+# name it this and it stays out of the repo.
+assets/js/menu-data.local.js
+
+# --- Kept local, deliberately not published -------------------------------
+# These still live in this folder on your Mac. They're just not in the public
+# repo, because they're operational notes rather than part of the site.
+DEPLOY.md
+google-sheet/
+assets/img/README.md
