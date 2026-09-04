@@ -690,7 +690,9 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 
 .card__media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  /* 4:5, not 4:3 — the photography is portrait, top-down phone shots. A
+     landscape crop would slice a horizontal band out of the middle of the loaf. */
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background:
     radial-gradient(120% 100% at 30% 20%, var(--gold-wash), transparent 70%),
@@ -955,6 +957,9 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 
 .order-layout {
   display: grid;
+  /* minmax(0,1fr), not the default auto: an auto column sizes to its content's
+     minimum and can push wider than the page. This pins it to the container. */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 2.5rem);
   align-items: start;
   padding-bottom: 7.5rem; /* clears the sticky mobile bar */
@@ -1264,6 +1269,213 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 
 .field__note { margin-top: .35rem; font-size: .8rem; color: var(--muted); }
 
+/* Matches the <label> styling for fields that have no single focusable input */
+.field__label-text {
+  display: block;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: .45rem;
+}
+
+/* --- Phone with a fixed +65 --------------------------------------------- */
+
+.phone {
+  display: flex;
+  align-items: stretch;
+  border: 1.5px solid var(--linen);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  overflow: hidden;
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.phone__cc {
+  display: flex;
+  align-items: center;
+  padding: 0 .7rem 0 .95rem;
+  font-weight: 600;
+  color: var(--crust-soft);
+  border-right: 1.5px solid var(--linen);
+  background: var(--cream-deep);
+  white-space: nowrap;
+}
+.phone input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: .8rem .95rem;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+}
+.phone input:focus { outline: none; box-shadow: none; background: none; }
+.phone:focus-within {
+  border-color: var(--gold);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px rgba(181, 130, 42, .14);
+}
+.field.is-error .phone { border-color: var(--danger); }
+
+/* --- Date field + calendar ---------------------------------------------- */
+
+.datefield {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  min-height: 50px;
+  padding: .75rem .95rem;
+  border: 1.5px solid var(--linen);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  text-align: left;
+  font-size: 1rem;
+  color: var(--crust);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color .25s, background .25s, box-shadow .25s;
+}
+.datefield__icon { width: 19px; height: 19px; flex: none; color: var(--gold); }
+.datefield__value { flex: 1; min-width: 0; font-weight: 500; }
+.datefield__value.is-empty { color: var(--muted); font-weight: 400; }
+.datefield__chev { width: 16px; height: 16px; flex: none; color: var(--muted); transition: transform .35s var(--ease); }
+.datefield[aria-expanded="true"] {
+  border-color: var(--gold);
+  background: var(--paper);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.datefield[aria-expanded="true"] .datefield__chev { transform: rotate(180deg); }
+.field.is-error .datefield { border-color: var(--danger); }
+
+.cal {
+  border: 1.5px solid var(--gold);
+  border-top: none;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--paper);
+  padding: .85rem .7rem 1rem;
+  -webkit-tap-highlight-color: transparent;
+  animation: calIn .28s var(--ease);
+}
+@keyframes calIn { from { opacity: 0; transform: translateY(-6px); } }
+
+.cal__head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+.cal__month {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--espresso);
+  letter-spacing: -.01em;
+}
+/* 44px minimum so these are comfortably tappable on a phone */
+.cal__nav {
+  flex: none;
+  width: 44px; height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--crust);
+  touch-action: manipulation;
+  transition: background .2s, color .2s, opacity .2s;
+}
+.cal__nav svg { width: 18px; height: 18px; }
+@media (hover: hover) { .cal__nav:hover:not([disabled]) { background: var(--cream-deep); } }
+.cal__nav[disabled] { opacity: .25; cursor: not-allowed; }
+
+.cal__dows,
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.cal__dows {
+  margin-bottom: .3rem;
+}
+.cal__dows span {
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: .3rem;
+}
+
+.cal__grid { gap: 2px; }
+
+.cal__day {
+  position: relative;
+  aspect-ratio: 1;
+  /* Must be 0: with aspect-ratio, any min-height becomes an implied min-WIDTH,
+     and 7 columns of that overflow the card on a phone. Width comes from 1fr;
+     height follows the ratio, so the cells stay square at any size. */
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: .95rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--crust);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .2s var(--ease), color .2s, transform .2s var(--ease);
+}
+.cal__day--pad { visibility: hidden; pointer-events: none; }
+
+@media (hover: hover) {
+  .cal__day:not([disabled]):hover { background: var(--gold-wash); transform: scale(1.06); }
+}
+.cal__day:active:not([disabled]) { transform: scale(.94); }
+
+.cal__day[disabled] {
+  color: var(--linen);
+  cursor: not-allowed;
+}
+/* Closed days read differently from "too soon" — a strike, not just grey */
+.cal__day--closed[disabled] { color: var(--muted); opacity: .5; text-decoration: line-through; }
+
+.cal__day--today::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.cal__day--sel,
+.cal__day--sel:hover {
+  background: var(--espresso);
+  color: var(--paper);
+  font-weight: 600;
+}
+.cal__day--sel::after { background: var(--gold-bright); }
+
+.cal__foot {
+  margin: .8rem 0 0;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* A little more room to breathe on a phone, where this matters most */
+/* On a phone every pixel of card padding comes straight off the tap targets,
+   so trim the calendar's own padding and gaps to give the cells back. */
+@media (max-width: 420px) {
+  .cal { padding: .8rem .15rem .9rem; }
+  .cal__grid { gap: 1px; }
+  .cal__day { font-size: 1rem; }
+}
+
 /* --- Sticky mobile bar --------------------------------------------------- */
 
 .bar {
@@ -1451,7 +1663,8 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 
 .article__media {
   position: relative;
-  aspect-ratio: 16 / 9;
+  /* Gentler than 16:9 — the source photo is portrait. */
+  aspect-ratio: 3 / 2;
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: clamp(2.25rem, 5vw, 3.5rem);

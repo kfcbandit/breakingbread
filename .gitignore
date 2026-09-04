@@ -2,6 +2,11 @@
 .DS_Store
 ._*
 
+# Original camera files. HEIC doesn't render in Chrome or Firefox at all, so
+# only the converted JPEGs in assets/img/ ship. Originals stay local.
+*.heic
+*.HEIC
+
 # Local tooling — launch.json contains an absolute path to this machine
 .claude/
 

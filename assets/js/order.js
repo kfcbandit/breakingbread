@@ -26,9 +26,19 @@
     form:      $('#orderForm'),
     name:      $('#custName'),
     phone:     $('#custPhone'),
-    date:      $('#pickupDate'),
-    dateNote:  $('#dateNote'),
-    dateMsg:   $('#dateMsg'),
+    date:        $('#pickupDate'),
+    dateNote:    $('#dateNote'),
+    dateMsg:     $('#dateMsg'),
+    dateTrigger: $('#dateTrigger'),
+    dateValue:   $('#dateValue'),
+    phoneMsg:    $('#phoneMsg'),
+    cal:         $('#cal'),
+    calMonth:    $('#calMonth'),
+    calDows:     $('#calDows'),
+    calGrid:     $('#calGrid'),
+    calPrev:     $('#calPrev'),
+    calNext:     $('#calNext'),
+    calFoot:     $('#calFoot'),
     note:      $('#note'),
     sheet:     $('#sheet'),
     sheetRef:  $('#sheetRef'),
@@ -327,8 +337,150 @@
     earliest.setTime(earliest.getTime() + DAY);
   }
 
-  el.date.min = fmtInput(earliest);
+  // Bookable window. Without a cap the month arrows run forever.
+  const latest = new Date(earliest);
+  latest.setMonth(latest.getMonth() + 6);
+
   el.dateNote.textContent = `Earliest pick-up is ${fmtNice(earliest)} — we need ${BB_CONFIG.leadTimeDays} days' notice.`;
+
+  const CLOSED = BB_CONFIG.closedDays || [];
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  // Monday-first: weekends sit together, which is when most pick-ups happen.
+  const DOWS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const mondayIndex = d => (d.getDay() + 6) % 7;
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  let viewY, viewM;                 // month on screen
+  let picked = null;                // chosen Date, or null
+
+  const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear()
+                         && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+  function dayState(d) {
+    if (d < earliest) return 'early';
+    if (d > latest) return 'late';
+    if (CLOSED.includes(d.getDay())) return 'closed';
+    return 'open';
+  }
+
+  el.calDows.innerHTML = DOWS.map(d => `<span>${d}</span>`).join('');
+
+  function renderCal() {
+    const first = new Date(viewY, viewM, 1);
+    const pad = mondayIndex(first);
+    const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+
+    el.calMonth.textContent = `${MONTHS[viewM]} ${viewY}`;
+
+    // Disable an arrow when every day beyond it is out of range.
+    const lastOfPrev = new Date(viewY, viewM, 0);
+    const firstOfNext = new Date(viewY, viewM + 1, 1);
+    el.calPrev.disabled = lastOfPrev < earliest;
+    el.calNext.disabled = firstOfNext > latest;
+
+    let html = '';
+    for (let i = 0; i < pad; i++) html += '<span class="cal__day cal__day--pad"></span>';
+
+    for (let n = 1; n <= daysInMonth; n++) {
+      const d = new Date(viewY, viewM, n);
+      const state = dayState(d);
+      const cls = ['cal__day'];
+      if (state === 'closed') cls.push('cal__day--closed');
+      if (sameDay(d, today)) cls.push('cal__day--today');
+      if (sameDay(d, picked)) cls.push('cal__day--sel');
+
+      html += `<button type="button" class="${cls.join(' ')}" data-date="${fmtInput(d)}"`
+            + `${state === 'open' ? '' : ' disabled'}`
+            + ` aria-label="${fmtNice(d)}${state === 'closed' ? ', closed' : ''}"`
+            + `${sameDay(d, picked) ? ' aria-current="date"' : ''}>${n}</button>`;
+    }
+
+    el.calGrid.innerHTML = html;
+  }
+
+  function openCal(open) {
+    el.cal.hidden = !open;
+    el.dateTrigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      const base = picked || earliest;
+      viewY = base.getFullYear();
+      viewM = base.getMonth();
+      renderCal();
+      el.calFoot.textContent = CLOSED.length
+        ? "Struck-through days are closed for pick-up."
+        : `We need ${BB_CONFIG.leadTimeDays} days' notice.`;
+    }
+  }
+
+  function setDate(d) {
+    picked = d;
+    el.date.value = d ? fmtInput(d) : '';
+    el.dateValue.textContent = d ? fmtNice(d) : 'Choose a date';
+    el.dateValue.classList.toggle('is-empty', !d);
+    $('#f-date').classList.remove('is-error');
+  }
+
+  el.dateTrigger.addEventListener('click', () => openCal(el.cal.hidden));
+
+  el.calPrev.addEventListener('click', () => {
+    if (--viewM < 0) { viewM = 11; viewY--; }
+    renderCal();
+  });
+  el.calNext.addEventListener('click', () => {
+    if (++viewM > 11) { viewM = 0; viewY++; }
+    renderCal();
+  });
+
+  el.calGrid.addEventListener('click', e => {
+    const btn = e.target.closest('.cal__day');
+    if (!btn || btn.disabled || !btn.dataset.date) return;
+    setDate(parseInput(btn.dataset.date));
+    openCal(false);
+    el.dateTrigger.focus({ preventScroll: true });
+  });
+
+  // Close on outside tap or Escape, so it never traps you.
+  document.addEventListener('click', e => {
+    if (el.cal.hidden) return;
+    if (!e.target.closest('#f-date')) openCal(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !el.cal.hidden) {
+      openCal(false);
+      el.dateTrigger.focus({ preventScroll: true });
+    }
+  });
+
+  /* ======================================================================
+     4b. Phone — Singapore only, 8 digits behind a fixed +65
+     ====================================================================== */
+
+  const SG_PREFIXES = ['6', '8', '9'];
+  const phoneDigits = () => el.phone.value.replace(/\D/g, '').slice(0, 8);
+
+  function phoneProblem() {
+    const d = phoneDigits();
+    if (!d) return 'Please enter your contact number.';
+    if (d.length < 8) return `Singapore numbers are 8 digits — that's ${d.length}.`;
+    if (!SG_PREFIXES.includes(d[0])) return 'A Singapore number starts with 6, 8 or 9.';
+    return null;
+  }
+
+  /** "91234567" -> "+65 9123 4567" for the message and the spreadsheet. */
+  const phoneFull = () => {
+    const d = phoneDigits();
+    return `+65 ${d.slice(0, 4)} ${d.slice(4)}`.trim();
+  };
+
+  // Typing/pasting: keep digits only, drop a pasted 65/+65, group as 9123 4567.
+  el.phone.addEventListener('input', () => {
+    let d = el.phone.value.replace(/\D/g, '');
+    if (d.length > 8 && d.startsWith('65')) d = d.slice(2);
+    d = d.slice(0, 8);
+    el.phone.value = d.length > 4 ? `${d.slice(0, 4)} ${d.slice(4)}` : d;
+  });
 
   /* ======================================================================
      5. Validation + send
@@ -356,11 +508,10 @@
     setField('#f-name', nameBad);
     ok = ok && !nameBad;
 
-    // Loose on purpose: local numbers, +65 forms and spacing all pass.
-    const digits = el.phone.value.replace(/\D/g, '');
-    const phoneBad = digits.length < 8;
-    setField('#f-phone', phoneBad);
-    ok = ok && !phoneBad;
+    const phoneErr = phoneProblem();
+    if (phoneErr) el.phoneMsg.textContent = phoneErr;
+    setField('#f-phone', !!phoneErr);
+    ok = ok && !phoneErr;
 
     let dateBad = !el.date.value;
     if (!dateBad) {
@@ -382,8 +533,9 @@
       const firstBad = $('.field.is-error');
       if (firstBad) {
         firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        const input = $('input, textarea', firstBad);
-        if (input) input.focus({ preventScroll: true });
+        // The date field's input is hidden, so focus its trigger button instead.
+        const focusable = $('input:not([type="hidden"]), textarea, button', firstBad);
+        if (focusable) focusable.focus({ preventScroll: true });
       }
     }
     return ok;
@@ -413,7 +565,7 @@
       `Ref: ${orderId}`,
       '',
       `*Name:* ${el.name.value.trim()}`,
-      `*Contact:* ${el.phone.value.trim()}`,
+      `*Contact:* ${phoneFull()}`,
       `*Pick-up:* ${fmtNice(parseInput(el.date.value))}`,
       '',
       '*Order*'
@@ -445,7 +597,7 @@
       orderId,
       placedAt: new Date().toISOString(),
       name: el.name.value.trim(),
-      phone: el.phone.value.trim(),
+      phone: phoneFull(),
       pickupDate: el.date.value,                              // 2026-08-10
       pickupLabel: fmtNice(parseInput(el.date.value)),        // Mon, 10 Aug 2026
       note: el.note.value.trim(),
@@ -578,7 +730,11 @@
       lineId = cart.reduce((max, i) => Math.max(max, i.id || 0), 0);
     }
     if (data.name) el.name.value = data.name;
-    if (data.phone) el.phone.value = data.phone;
+    if (data.phone) {
+      // Re-normalise: an older save may hold a "+65 …" or unspaced form.
+      el.phone.value = data.phone;
+      el.phone.dispatchEvent(new Event('input'));
+    }
   }
 
   [el.name, el.phone].forEach(input => input.addEventListener('change', save));
