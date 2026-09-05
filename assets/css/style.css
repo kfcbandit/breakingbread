@@ -1062,6 +1062,7 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 .opts { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .opt { position: relative; }
+.opt[hidden] { display: none; }
 .opt input { position: absolute; opacity: 0; width: 0; height: 0; }
 /* `>` matters: base rows nest spans inside, and they must not inherit the pill. */
 .opt > span {

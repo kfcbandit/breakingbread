@@ -179,22 +179,40 @@
     }
     state.unitPrice = unitPrice;
 
+    /* A base can take no add-ins at all, or only some of them, and can
+       override the category's limits and hint. */
+    const allowedIds = base =>
+      base.addons === false ? [] : (base.addonOnly || cat.addons.map(a => a.id));
+    const maxFor = base => base.addonMax != null ? base.addonMax : cat.addonMax;
+    const minFor = base => base.addonMin != null ? base.addonMin : (cat.addonMin || 0);
+
+    state.minFor = minFor;
+
     /* Reflect base/add-on rules back into the UI ------------------------- */
     function sync() {
       const base = selectedBase();
-      const allowed = base.addons !== false;
-      const picked = checkedAddons().length;
+      const ids = allowedIds(base);
+      const max = maxFor(base);
+      const inputs = $$(`input[name="addon-${cat.id}"]`, node);
 
-      // Some bases (e.g. Daily Base classic) take no add-ins at all.
-      $$(`input[name="addon-${cat.id}"]`, node).forEach(input => {
-        const atMax = picked >= cat.addonMax && !input.checked;
-        input.disabled = !allowed || atMax;
-        if (!allowed) input.checked = false;
+      // Hide add-ins this base doesn't offer rather than showing them greyed —
+      // a disabled "Whole Wheat" under a Whole Wheat base just reads as broken.
+      inputs.forEach(input => {
+        const offered = ids.includes(input.value);
+        input.closest('.opt').hidden = !offered;
+        if (!offered) input.checked = false;
       });
 
-      state.addonGroup.style.display = allowed ? '' : 'none';
-      state.countEl.textContent = `${allowed ? picked : 0} / ${cat.addonMax}`;
-      state.countEl.classList.toggle('is-full', allowed && picked >= cat.addonMax);
+      const picked = checkedAddons().length;   // recount, some may just have gone
+
+      inputs.forEach(input => {
+        input.disabled = !ids.includes(input.value) || (picked >= max && !input.checked);
+      });
+
+      state.addonGroup.style.display = ids.length ? '' : 'none';
+      state.hintEl.textContent = base.addonHint || cat.addonHint;
+      state.countEl.textContent = `${picked} / ${max}`;
+      state.countEl.classList.toggle('is-full', picked >= max);
 
       // Quantity floor — the petite croissant has a 2-loaf minimum.
       const min = base.minQty || 1;
@@ -227,7 +245,7 @@
     state.addBtn.addEventListener('click', () => {
       const base = selectedBase();
       const addons = base.addons === false ? [] : checkedAddons();
-      const min = cat.addonMin || 0;
+      const min = state.minFor(base);
 
       if (addons.length < min) {
         state.errEl.textContent = min === 1

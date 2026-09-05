@@ -40,12 +40,20 @@ const BB_MENU = [
   {
     id: 'daily-base',
     name: 'Daily Base',
-    tagline: 'The everyday loaf. Open crumb, blistered crust, nothing to hide behind.',
-    blurb: 'Our plainest bake and the hardest to get right — just flour, water, salt and time.',
+    tagline: 'The everyday loaf. Unbleached flour, open crumb, blistered crust, nothing to hide behind.',
+    blurb: 'Our plainest bake, and the hardest to get right.',
     image: 'assets/img/daily-base.jpg',
     bases: [
       { id: 'classic', name: 'Classic breadflour', price: 10, addons: false },
-      { id: 'wholegrain', name: 'Whole grain mix', price: 12, addons: true }
+      { id: 'wholegrain', name: 'Whole grain mix', price: 12, addons: true },
+      // A base can narrow the add-in list with `addonOnly` and override the
+      // category's addonMax / addonMin / addonHint.
+      {
+        id: 'wholewheat', name: 'Whole Wheat', price: 12, addons: true,
+        addonOnly: ['rye', 'spelt'],
+        addonMax: 1,
+        addonHint: 'Blend it with Rye or Spelt, or leave it plain.'
+      }
     ],
     addonLabel: 'Choose your grain blend',
     addonHint: 'Whole grain mix only — pick Whole Wheat plus either Rye or Spelt.',
@@ -62,7 +70,7 @@ const BB_MENU = [
     id: 'seeded-power',
     name: 'Seeded Power',
     tagline: 'Toasted seeds through the crumb and crusted over the top.',
-    blurb: 'Soaked overnight so the seeds stay tender instead of stealing water from the dough.',
+    blurb: 'Nutty and toasty, and substantial enough to eat on its own.',
     image: 'assets/img/seeded-power.jpg',
     bases: [
       { id: 'classic', name: 'Classic breadflour', price: 12, addons: true },
@@ -167,7 +175,8 @@ const BB_MENU = [
       { id: 'choc', name: 'Premium choc' },
       { id: 'darkchoc-pistachio', name: 'Dark chocolate + Pistachio bits', surcharge: 1 },
       { id: 'raisins', name: 'Raisins' },
-      { id: 'cranberries', name: 'Cranberries' }
+      { id: 'cranberries', name: 'Cranberries' },
+      { id: 'gourmet-ham', name: 'Gourmet Ham', surcharge: 2 }
     ]
   }
 ];
