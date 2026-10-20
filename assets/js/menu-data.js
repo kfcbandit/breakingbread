@@ -6,8 +6,8 @@
 
 const BB_CONFIG = {
   // ⚠️ PLACEHOLDER — deliberately not a valid number, so this public repo and
-  // the GitHub Pages demo don't carry a real one. The live copy on
-  // madiff.com.sg has the real number; keep it out of version control.
+  // the GitHub Pages demo don't carry a real one. The live copy of the
+  // site has the real number; keep it out of version control.
   // Format: country code + number, digits only, no "+" and no spaces.
   // A Singapore number 9123 4567 becomes 6591234567.
   whatsapp: '6500000000',

@@ -25,3 +25,6 @@ assets/js/menu-data.local.js
 DEPLOY.md
 google-sheet/
 assets/img/README.md
+
+# WordPress upload build — carries the real WhatsApp number, never commit
+deploy/

@@ -599,7 +599,7 @@
     const note = el.note.value.trim();
     if (note) lines.push('', `*Note:* ${note}`);
 
-    lines.push('', 'Sent from breakingbread on madiff.com.sg');
+    lines.push('', 'Sent from the breakingBread website');
     return lines.join('\n');
   }
 

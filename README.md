@@ -118,5 +118,5 @@ were written as plausible placeholder pending the bakery's own facts.
 
 Deployment notes and the order-logging backend are kept out of this repo.
 
-Built for MaDiff (<https://www.madiff.com.sg>). Code is here as a portfolio
-piece; the breakingBread name, copy and branding are not.
+Code is here as a portfolio piece; the breakingBread name, copy and
+branding are not.
