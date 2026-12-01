@@ -6,6 +6,7 @@
 # only the converted JPEGs in assets/img/ ship. Originals stay local.
 *.heic
 *.HEIC
+/ancient gra*
 
 # Local tooling — launch.json contains an absolute path to this machine
 .claude/

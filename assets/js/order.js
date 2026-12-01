@@ -84,9 +84,13 @@
   function cardHTML(cat, i) {
     const from = BB.money(BB.fromPrice(cat));
     // Kept deliberately short — the collapsed list has to stay scannable on a phone.
-    const pick = cat.addonMax === 1
-      ? `pick 1 of ${cat.addons.length}`
-      : `up to ${cat.addonMax} of ${cat.addons.length}`;
+    const pick = !cat.addons.length
+      ? (cat.bases.length === 1 ? '' : `${cat.bases.length} flours`)
+      : cat.addonMax === 1
+        ? `pick 1 of ${cat.addons.length}`
+        : `up to ${cat.addonMax} of ${cat.addons.length}`;
+    const photos = (cat.photos || []).map(p =>
+      `<img src="${p.src}" alt="${escape(p.alt)}" loading="lazy">`).join('');
     return `
       <section class="build" id="cat-${cat.id}" data-cat="${cat.id}">
         <button type="button" class="build__toggle" aria-expanded="false" aria-controls="panel-${cat.id}">
@@ -95,7 +99,7 @@
           </span>
           <span class="build__label">
             <span class="build__name">${escape(cat.name)}</span>
-            <span class="build__meta">from <strong>${from}</strong> · ${pick}</span>
+            <span class="build__meta">${BB.hasPriceRange(cat) ? 'from ' : ''}<strong>${from}</strong>${pick && ` · ${pick}`}</span>
           </span>
           <span class="build__chev" aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -107,9 +111,10 @@
           <div>
             <div class="build__inner">
               <p class="build__intro">${escape(cat.tagline)} ${escape(cat.blurb)}</p>
+              ${photos && `<div class="build__photos">${photos}</div>`}
 
               <div class="field-group">
-                <span class="field-label">Choose your base</span>
+                <span class="field-label">${cat.bases.length === 1 ? 'Your base' : 'Choose your base'}</span>
                 <div class="opts opts--bases">
                   ${cat.bases.map((b, bi) => baseRow(cat, b, bi)).join('')}
                 </div>
@@ -117,10 +122,10 @@
 
               <div class="field-group" data-addon-group>
                 <span class="field-label">
-                  ${escape(cat.addonLabel)}
-                  <span class="count" data-count>0 / ${cat.addonMax}</span>
+                  ${escape(cat.addonLabel || '')}
+                  <span class="count" data-count>0 / ${cat.addonMax || 0}</span>
                 </span>
-                <p class="field-hint" data-addon-hint>${escape(cat.addonHint)}</p>
+                <p class="field-hint" data-addon-hint>${escape(cat.addonHint || '')}</p>
                 <div class="opts">
                   ${cat.addons.map(a => addonChip(cat, a)).join('')}
                 </div>
@@ -183,7 +188,7 @@
        override the category's limits and hint. */
     const allowedIds = base =>
       base.addons === false ? [] : (base.addonOnly || cat.addons.map(a => a.id));
-    const maxFor = base => base.addonMax != null ? base.addonMax : cat.addonMax;
+    const maxFor = base => base.addonMax != null ? base.addonMax : (cat.addonMax || 0);
     const minFor = base => base.addonMin != null ? base.addonMin : (cat.addonMin || 0);
 
     state.minFor = minFor;
@@ -210,7 +215,7 @@
       });
 
       state.addonGroup.style.display = ids.length ? '' : 'none';
-      state.hintEl.textContent = base.addonHint || cat.addonHint;
+      state.hintEl.textContent = base.addonHint || cat.addonHint || '';
       state.countEl.textContent = `${picked} / ${max}`;
       state.countEl.classList.toggle('is-full', picked >= max);
 
@@ -738,13 +743,22 @@
     } catch { /* private browsing — carry on without it */ }
   }
 
+  // A saved order can outlive a menu change. Drop any loaf, base or filling
+  // that's no longer sold, so it can't be sent through as a valid order.
+  function onMenu(item) {
+    const cat = BB_MENU.find(c => c.name === item.catName);
+    return !!cat
+      && cat.bases.some(b => b.name === item.baseName)
+      && (item.addons || []).every(a => cat.addons.some(x => x.name === a.name));
+  }
+
   function restore() {
     let data;
     try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return; }
     if (!data) return;
 
     if (Array.isArray(data.cart)) {
-      cart = data.cart.filter(i => i && typeof i.unit === 'number' && typeof i.qty === 'number');
+      cart = data.cart.filter(i => i && typeof i.unit === 'number' && typeof i.qty === 'number' && onMenu(i));
       lineId = cart.reduce((max, i) => Math.max(max, i.id || 0), 0);
     }
     if (data.name) el.name.value = data.name;

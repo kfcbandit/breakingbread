@@ -122,8 +122,10 @@
   const grid = $('#menuGrid');
   if (grid && typeof BB_MENU !== 'undefined') {
     grid.innerHTML = BB_MENU.map((cat, i) => {
-      const shown = cat.addons.slice(0, 4);
-      const extra = cat.addons.length - shown.length;
+      // A loaf with no add-ins lists its flours instead.
+      const choices = cat.addons.length ? cat.addons : cat.bases;
+      const shown = choices.slice(0, 4);
+      const extra = choices.length - shown.length;
 
       const tags = shown
         .map(a => `<span class="tag">${a.name}</span>`)
@@ -134,12 +136,12 @@
            href="order.html#cat-${cat.id}" style="--d:${i * 70}ms">
           ${cat.featured ? '<span class="card__flag">Signature</span>' : ''}
           <div class="card__media" data-initial="${cat.name.charAt(0)}">
-            <img src="${cat.image}" alt="${cat.name} sourdough" data-fallback loading="lazy">
+            <img src="${cat.image}" alt="${/sourdough$/i.test(cat.name) ? cat.name : cat.name + ' sourdough'}" data-fallback loading="lazy">
           </div>
           <div class="card__body">
             <div class="card__head">
               <h3 class="card__title">${cat.name}</h3>
-              <div class="card__price"><small>from</small>${BB.money(BB.fromPrice(cat))}</div>
+              <div class="card__price">${BB.hasPriceRange(cat) ? '<small>from</small>' : ''}${BB.money(BB.fromPrice(cat))}</div>
             </div>
             <p class="card__text">${cat.tagline}</p>
             <div class="tags">${tags}</div>

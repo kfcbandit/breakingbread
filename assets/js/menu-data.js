@@ -32,8 +32,13 @@ const BB_CONFIG = {
    MENU
    Each category has:
      bases   — the flour choice (a radio; price is per loaf)
-     addons  — the fillings/seeds (checkboxes), with `max` picks allowed
+     addons  — the fillings/seeds (checkboxes), with `max` picks allowed.
+               Leave it as [] for a loaf with nothing to choose but the flour.
      surcharge on an add-on is added per loaf
+     photos  — optional; shown inside the opened loaf on the order page
+
+   A single base can opt out of add-ins with `addons: false`, narrow the list
+   with `addonOnly: ['id', …]`, or override addonMax / addonMin / addonHint.
    -------------------------------------------------------------------------- */
 
 const BB_MENU = [
@@ -44,25 +49,33 @@ const BB_MENU = [
     blurb: 'Our plainest bake, and the hardest to get right.',
     image: 'assets/img/daily-base.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 10, addons: false },
-      { id: 'wholegrain', name: 'Whole grain mix', price: 12, addons: true },
-      // A base can narrow the add-in list with `addonOnly` and override the
-      // category's addonMax / addonMin / addonHint.
-      {
-        id: 'wholewheat', name: 'Whole Wheat', price: 12, addons: true,
-        addonOnly: ['rye', 'spelt'],
-        addonMax: 1,
-        addonHint: 'Blend it with Rye or Spelt, or leave it plain.'
-      }
+      { id: 'classic', name: 'Classic breadflour', price: 10 },
+      { id: 'wholewheat', name: 'Whole Wheat', price: 12 }
     ],
-    addonLabel: 'Choose your grain blend',
-    addonHint: 'Whole grain mix only — pick Whole Wheat plus either Rye or Spelt.',
-    addonMax: 2,
-    addonMin: 0,
+    addons: []
+  },
+
+  {
+    id: 'ancient-grain',
+    name: 'Ancient Grain Sourdough',
+    tagline: 'A deeply satisfying sourdough steeped in heritage grain flavour — bringing together notes of dark malt, toasted hazelnut, and warm honeyed cereal for a rich, woodsy complexity and a smooth, lingering tang.',
+    blurb: '',
+    image: 'assets/img/ancient-grain.jpg',
+    photos: [
+      { src: 'assets/img/ancient-grain.jpg', alt: 'Two whole Ancient Grain Sourdough loaves, stencilled in flour and crusted with oats' },
+      { src: 'assets/img/ancient-grain-crumb.jpg', alt: 'Sliced Ancient Grain Sourdough showing the open, velvety crumb' }
+    ],
+    bases: [
+      { id: 'breadflour-wholewheat', name: 'Unbleached breadflour + stone-milled Whole Wheat flour', price: 14 }
+    ],
+    addonLabel: 'Choose your grain',
+    addonHint: 'Pick 1.',
+    addonMax: 1,
+    addonMin: 1,
     addons: [
-      { id: 'wholewheat', name: 'Whole Wheat' },
       { id: 'rye', name: 'Rye' },
-      { id: 'spelt', name: 'Spelt' }
+      { id: 'spelt', name: 'Spelt' },
+      { id: 'rye-spelt', name: 'Rye & Spelt' }
     ]
   },
 
@@ -195,5 +208,11 @@ const BB = {
   /** Cheapest base price in a category — used for "from $10" labels. */
   fromPrice(cat) {
     return Math.min(...cat.bases.map(b => b.price));
+  },
+
+  /** False when the loaf only has one price, so "from" would be misleading. */
+  hasPriceRange(cat) {
+    return cat.bases.some(b => b.price !== cat.bases[0].price)
+      || cat.addons.some(a => a.surcharge);
   }
 };
