@@ -155,6 +155,20 @@
           </div>
         </a>`;
     }).join('');
+
+    /* The signature loaf is last. If it would sit in a part-empty final row,
+       stretch it across the gap and lay it out sideways, whatever the column
+       count — adding or removing a loaf never leaves a hole. */
+    const fitFeatured = () => {
+      const last = grid.lastElementChild;
+      if (!last || !last.classList.contains('card--featured')) return;
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+      const span = cols - ((grid.children.length - 1) % cols);
+      last.style.gridColumn = span > 1 ? `span ${span}` : '';
+      last.classList.toggle('card--wide', span > 1);
+    };
+    fitFeatured();
+    window.addEventListener('resize', fitFeatured);
   }
 
   /* --- Config-driven bits: contact links, IG handle, lead time, year ------ */

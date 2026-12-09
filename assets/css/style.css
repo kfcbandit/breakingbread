@@ -688,14 +688,11 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
   text-transform: uppercase;
 }
 
-/* When the signature loaf would sit alone on the last row (7 cards, in either
-   two or three columns) it becomes a full-width banner instead of an orphan. */
-@media (min-width: 760px) {
-  .card--featured:last-child:nth-child(6n + 1) { grid-column: 1 / -1; flex-direction: row; }
-  .card--featured:last-child:nth-child(6n + 1) .card__media { flex: 0 0 46%; aspect-ratio: 4 / 3; }
-  .card--featured:last-child:nth-child(6n + 1) .card__body { justify-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
-  .card--featured:last-child:nth-child(6n + 1) .card__go { margin-top: 0; }
-}
+/* Set by site.js when the signature loaf stretches to fill the last row. */
+.card--wide { flex-direction: row; }
+.card--wide .card__media { flex: 0 0 46%; aspect-ratio: auto; min-height: 340px; }
+.card--wide .card__body { justify-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
+.card--wide .card__go { margin-top: 0; }
 
 .card__media {
   position: relative;

@@ -7,6 +7,8 @@
 *.heic
 *.HEIC
 /ancient gra*
+# Original photos dropped in the project root; the resized copies live in assets/img/
+/*.jpg
 
 # Local tooling — launch.json contains an absolute path to this machine
 .claude/

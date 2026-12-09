@@ -17,7 +17,7 @@ free-text WhatsApp messages against a printed PDF menu, which meant two failure
 modes: customers picked combinations that aren't actually on the menu, and every
 order had to be transcribed by hand before it could be baked.
 
-The menu isn't a simple list, either. Each of the seven loaves has a flour base
+The menu isn't a simple list, either. Each of the eight loaves has a flour base
 that sets the price, then a set of fillings with its own rules — *up to two*,
 *up to three*, *pick exactly one* — plus per-filling surcharges, one base with a
 two-loaf minimum, and one loaf that takes no fillings at all.
@@ -45,7 +45,7 @@ disagree — which matters when the person maintaining it isn't a developer.
 
 **The constraints are data, not code.** `addonMax`, `addonMin`, `surcharge`,
 `minQty` and a per-base `addons: false` flag express every rule on the original
-paper form. Adding an eighth loaf category is a data entry, not a code change.
+paper form. Adding a ninth loaf category is a data entry, not a code change.
 
 **Order capture is deliberately ordered.** The order is written to the sheet
 *before* WhatsApp is handed control, and neither step can block the other. If

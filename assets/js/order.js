@@ -306,7 +306,7 @@
     if (item.addons.length) {
       bits.push(item.addons.map(a => a.name + (a.surcharge ? ` (+${BB.money(a.surcharge)})` : '')).join(', '));
     }
-    return bits.join(' · ');
+    return bits.filter(Boolean).join(' · ');
   }
 
   function renderCart() {

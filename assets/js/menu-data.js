@@ -56,7 +56,7 @@ const BB_MENU = [
     blurb: 'Our plainest bake, and the hardest to get right.',
     image: 'assets/img/daily-base.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 10 },
+      { id: 'classic', name: 'Unbleached breadflour', price: 10 },
       { id: 'wholewheat', name: 'Whole Wheat', price: 12 }
     ],
     addons: []
@@ -87,13 +87,33 @@ const BB_MENU = [
   },
 
   {
+    id: 'pillow-soft',
+    name: 'Pillow Soft Sourdough',
+    tagline: 'This bread bridges traditional French levain technique with a plush, delicate, paper-thin crust and a cottony, airy crumb.',
+    blurb: '',
+    image: 'assets/img/pillow-soft.jpg',
+    bases: [
+      { id: 'unbleached', name: 'Unbleached breadflour', price: 12 }
+    ],
+    addonLabel: 'Choose your topping',
+    addonHint: 'Pick 1.',
+    addonMax: 1,
+    addonMin: 1,
+    addons: [
+      { id: 'sesame', name: 'White & black sesame seeds' },
+      { id: 'everything', name: 'Everything bagel seasoning' },
+      { id: 'plain', name: 'No toppings' }
+    ]
+  },
+
+  {
     id: 'seeded-power',
     name: 'Seeded Power',
     tagline: 'Toasted seeds through the crumb and crusted over the top.',
     blurb: 'Nutty and toasty, and substantial enough to eat on its own.',
     image: 'assets/img/seeded-power.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 12, addons: true },
+      { id: 'classic', name: 'Unbleached breadflour', price: 12, addons: true },
       { id: 'wholewheat', name: 'Whole Wheat mix', price: 14, addons: true }
     ],
     addonLabel: 'Choose your seeds',
@@ -115,7 +135,7 @@ const BB_MENU = [
     blurb: 'Rich and faintly sweet without a gram of sugar in the dough.',
     image: 'assets/img/simply-nutty.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 18, addons: true },
+      { id: 'classic', name: 'Unbleached breadflour', price: 18, addons: true },
       { id: 'wholewheat', name: 'Whole Wheat mix', price: 20, addons: true }
     ],
     addonLabel: 'Choose your nut',
@@ -135,7 +155,7 @@ const BB_MENU = [
     blurb: 'Cheese pockets, cured meat, a slow heat from the jalapeño if you want it.',
     image: 'assets/img/something-savoury.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 18, addons: true },
+      { id: 'classic', name: 'Unbleached breadflour', price: 18, addons: true },
       { id: 'wholewheat', name: 'Whole Wheat mix', price: 20, addons: true }
     ],
     addonLabel: 'Choose your fillings',
@@ -160,7 +180,7 @@ const BB_MENU = [
     blurb: 'Sweet enough for breakfast, sharp enough that it never turns into cake.',
     image: 'assets/img/sweetly-crafted.jpg',
     bases: [
-      { id: 'classic', name: 'Classic breadflour', price: 18, addons: true },
+      { id: 'classic', name: 'Unbleached breadflour', price: 18, addons: true },
       { id: 'wholewheat', name: 'Whole Wheat mix', price: 20, addons: true }
     ],
     addonLabel: 'Choose your fillings',
