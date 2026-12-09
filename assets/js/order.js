@@ -325,7 +325,7 @@
     el.cartEmpty.style.display = cart.length ? 'none' : '';
     el.cartCount.textContent = count;
     el.cartTotal.textContent = BB.money(cartTotal());
-    el.barCount.textContent = count;
+    el.barCount.textContent = `${count} ${count === 1 ? 'loaf' : 'loaves'}`;
     el.barTotal.textContent = BB.money(cartTotal());
     el.bar.classList.toggle('is-up', cart.length > 0);
   }
@@ -353,11 +353,25 @@
   const fmtNice  = d => d.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const parseInput = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
 
-  const earliest = new Date();
-  earliest.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  const CLOSED = BB_CONFIG.closedDays || [];
+  const BREAKS = (BB_CONFIG.blackouts || [])
+    .map(b => ({ from: parseInput(b.from), to: parseInput(b.to) }))
+    .filter(b => b.to >= today);                       // finished breaks drop out
+  const inBreak = d => BREAKS.some(b => d >= b.from && d <= b.to);
+  const unavailable = d => CLOSED.includes(d.getDay()) || inBreak(d);
+
+  // "14 to 25 Dec", or "28 Dec to 3 Jan" across a month end.
+  const fmtShort = d => d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
+  const breakNotes = BREAKS.map(b => `Orders are not available from ${
+    b.from.getMonth() === b.to.getMonth() ? b.from.getDate() : fmtShort(b.from)
+  } to ${fmtShort(b.to)}.`);
+
+  const earliest = new Date(today);
   earliest.setTime(earliest.getTime() + BB_CONFIG.leadTimeDays * DAY);
-  while ((BB_CONFIG.closedDays || []).includes(earliest.getDay())) {
-    earliest.setTime(earliest.getTime() + DAY);
+  while (unavailable(earliest)) {
+    earliest.setDate(earliest.getDate() + 1);
   }
 
   // Bookable window. Without a cap the month arrows run forever.
@@ -365,15 +379,17 @@
   latest.setMonth(latest.getMonth() + 6);
 
   el.dateNote.textContent = `Earliest pick-up is ${fmtNice(earliest)} — we need ${BB_CONFIG.leadTimeDays} days' notice.`;
-
-  const CLOSED = BB_CONFIG.closedDays || [];
+  breakNotes.forEach(text => {
+    const p = document.createElement('span');
+    p.className = 'field__note field__note--alert';
+    p.textContent = text;
+    el.dateNote.after(p);
+  });
   const MONTHS = ['January','February','March','April','May','June',
                   'July','August','September','October','November','December'];
   // Monday-first: weekends sit together, which is when most pick-ups happen.
   const DOWS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const mondayIndex = d => (d.getDay() + 6) % 7;
-
-  const today = new Date(); today.setHours(0, 0, 0, 0);
 
   let viewY, viewM;                 // month on screen
   let picked = null;                // chosen Date, or null
@@ -384,7 +400,7 @@
   function dayState(d) {
     if (d < earliest) return 'early';
     if (d > latest) return 'late';
-    if (CLOSED.includes(d.getDay())) return 'closed';
+    if (unavailable(d)) return 'closed';
     return 'open';
   }
 
@@ -416,7 +432,7 @@
 
       html += `<button type="button" class="${cls.join(' ')}" data-date="${fmtInput(d)}"`
             + `${state === 'open' ? '' : ' disabled'}`
-            + ` aria-label="${fmtNice(d)}${state === 'closed' ? ', closed' : ''}"`
+            + ` aria-label="${fmtNice(d)}${state === 'closed' ? ', unavailable' : ''}"`
             + `${sameDay(d, picked) ? ' aria-current="date"' : ''}>${n}</button>`;
     }
 
@@ -431,9 +447,12 @@
       viewY = base.getFullYear();
       viewM = base.getMonth();
       renderCal();
-      el.calFoot.textContent = CLOSED.length
-        ? "Struck-through days are closed for pick-up."
-        : `We need ${BB_CONFIG.leadTimeDays} days' notice.`;
+      el.calFoot.textContent = [
+        ...breakNotes,
+        CLOSED.length || BREAKS.length
+          ? 'Struck-through days are unavailable for pick-up.'
+          : `We need ${BB_CONFIG.leadTimeDays} days' notice.`
+      ].join(' ');
     }
   }
 
@@ -542,9 +561,11 @@
       if (picked < earliest) {
         dateBad = true;
         el.dateMsg.textContent = `We need ${BB_CONFIG.leadTimeDays} days' notice — please pick ${fmtNice(earliest)} or later.`;
-      } else if ((BB_CONFIG.closedDays || []).includes(picked.getDay())) {
+      } else if (unavailable(picked)) {
         dateBad = true;
-        el.dateMsg.textContent = "We're closed for pick-ups that day — please choose another.";
+        el.dateMsg.textContent = inBreak(picked)
+          ? 'Orders are not available on that date — please choose another.'
+          : "We're closed for pick-ups that day — please choose another.";
       }
     } else {
       el.dateMsg.textContent = 'Please choose a pick-up date.';
@@ -674,8 +695,28 @@
     showSheet(true);
   });
 
+  /* Sticky bar (phones). Away from the order it scrolls you there to review;
+     once the order is on screen it sends, exactly like the form's own button —
+     otherwise a tap while already looking at the order did nothing at all. */
+  const barLabel = $('span', el.barBtn);
+  const atSummary = () => el.summary.getBoundingClientRect().top < window.innerHeight * 0.6;
+
+  const syncBar = () => {
+    barLabel.textContent = atSummary() ? 'Send on WhatsApp' : 'Review & send';
+  };
+  window.addEventListener('scroll', syncBar, { passive: true });
+  window.addEventListener('resize', syncBar);
+  // Opening or closing a loaf moves the order without any scrolling.
+  if ('ResizeObserver' in window) new ResizeObserver(syncBar).observe(el.builder);
+  syncBar();
+
   el.barBtn.addEventListener('click', () => {
-    el.summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!atSummary()) {
+      el.summary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (el.form.requestSubmit) el.form.requestSubmit();
+    else el.form.dispatchEvent(new Event('submit', { cancelable: true }));
   });
 
   /* ======================================================================

@@ -1282,6 +1282,7 @@ body.nav-open .burger__bars span:nth-child(3) { transform: translateY(-6px) rota
 .field.is-error .field__msg { display: block; }
 
 .field__note { margin-top: .35rem; font-size: .8rem; color: var(--muted); }
+.field__note--alert { display: block; font-weight: 600; color: var(--crust); }
 
 /* Matches the <label> styling for fields that have no single focusable input */
 .field__label-text {

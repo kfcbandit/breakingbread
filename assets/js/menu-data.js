@@ -22,6 +22,13 @@ const BB_CONFIG = {
   // Example: [1, 2] would close Mondays and Tuesdays. Empty = open every day.
   closedDays: [],
 
+  // Breaks with no orders at all, first to last day inclusive (YYYY-MM-DD).
+  // Those days can't be picked, and a note shows under the pick-up date until
+  // the break is over. Past breaks can stay here; they simply stop showing.
+  blackouts: [
+    { from: '2026-12-14', to: '2026-12-25' }
+  ],
+
   // Optional order-logging endpoint. Leave '' and orders go via WhatsApp only.
   sheetUrl: '',
 
@@ -58,7 +65,7 @@ const BB_MENU = [
   {
     id: 'ancient-grain',
     name: 'Ancient Grain Sourdough',
-    tagline: 'A deeply satisfying sourdough steeped in heritage grain flavour — bringing together notes of dark malt, toasted hazelnut, and warm honeyed cereal for a rich, woodsy complexity and a smooth, lingering tang.',
+    tagline: 'A deeply satisfying sourdough steeped in heritage grain flavour — bringing together a harmonious balance of deep, earthy malt and sweet, toasted-nut warmth with a rich, velvety crumb.',
     blurb: '',
     image: 'assets/img/ancient-grain.jpg',
     photos: [
